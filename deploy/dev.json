@@ -15,5 +15,8 @@
   "branch": "develop",
   "images": {
     "tc-gamification": "tc-gamification"
+  },
+  "imageUsers": {
+    "tc-gamification": "node"
   }
 }

@@ -123,7 +123,7 @@ export const createAuthMiddleware = (options: AuthenticatorOptions): RequestHand
       const token = match[1];
       if (verifier) {
         const user = await verifier.verify(token);
-        req.authUser = enrichAuthUser(user);
+        req.authUser = { ...user, userId: user.userId === undefined ? undefined : Number(user.userId) };
         return next();
       }
       const decoded = jwt.decode(token, { complete: true });

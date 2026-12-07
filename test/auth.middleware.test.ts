@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import express from 'express';
 import { generateKeyPairSync } from 'crypto';
 import jwt from 'jsonwebtoken';
+import { createRequire } from 'node:module';
 import request from 'supertest';
 import { createAuthMiddleware } from '@middlewares/auth.middleware';
 
@@ -100,5 +101,31 @@ describe('auth middleware', () => {
         version: 'v3',
         result: { success: false, status: 403, content: { message: 'Failed to authenticate token.' } },
       });
+  });
+});
+
+describe('explicit Identity policy', () => {
+  it('uses the dedicated key and preserves normalized human roles and user ID', async () => {
+    const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const { JwksClient } = createRequire(require.resolve('tc-core-library-js'))('jwks-rsa');
+    const signingKey = jest.spyOn(JwksClient.prototype, 'getSigningKey').mockResolvedValue({
+      getPublicKey: () => publicKey.export({ type: 'spki', format: 'pem' }),
+    } as never);
+    const previous = process.env.JWT_ISSUER_POLICIES;
+    process.env.JWT_ISSUER_POLICIES = JSON.stringify([{
+      issuer, algorithm: 'RS256', audience: 'gamification-test-api', jwksUri: issuer + 'v6/authorizations/.well-known/jwks.json',
+    }]);
+    try {
+      const token = jwt.sign({ emailVerified: true, userId: '42', roles: ['member'] }, privateKey, {
+        issuer, audience: 'gamification-test-api', algorithm: 'RS256', keyid: 'fixture', expiresIn: 60,
+      });
+      const { req, next } = await invokeMiddleware('Bearer ' + token);
+      expect(next).toHaveBeenCalled();
+      expect(req.authUser).toMatchObject({ userId: 42, roles: ['member'], isMachine: false });
+    } finally {
+      signingKey.mockRestore();
+      if (previous === undefined) delete process.env.JWT_ISSUER_POLICIES;
+      else process.env.JWT_ISSUER_POLICIES = previous;
+    }
   });
 });

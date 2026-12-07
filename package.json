@@ -47,7 +47,8 @@
     "pg": "^8.22.0",
     "pg-hstore": "^2.3.4",
     "sequelize": "^6.37.8",
-    "winston": "^3.19.0"
+    "winston": "^3.19.0",
+    "tc-core-library-js": "https://codeload.github.com/topcoder-platform/tc-core-library-js/tar.gz/c7c8fab502b7152dd06b1ce46cdb703e0e13b357"
   },
   "devDependencies": {
     "@swc/cli": "^0.8.1",

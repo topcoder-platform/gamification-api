@@ -1,4 +1,5 @@
 import { NextFunction, Request, RequestHandler, Response } from 'express';
+import { createJwtVerifier } from 'tc-core-library-js';
 import jwt, { JwtPayload, Secret } from 'jsonwebtoken';
 import jwksClient, { JwksClient } from 'jwks-rsa';
 import { AUTH_SECRET, VALID_ISSUERS } from '@config';
@@ -107,6 +108,9 @@ const enrichAuthUser = (payload: JwtPayload): AuthUser => {
 };
 
 export const createAuthMiddleware = (options: AuthenticatorOptions): RequestHandler => {
+  const verifier = process.env.JWT_ISSUER_POLICIES
+    ? createJwtVerifier({ JWT_ISSUER_POLICIES: process.env.JWT_ISSUER_POLICIES, AUTH0_AUDIENCE: process.env.AUTH0_AUDIENCE })
+    : undefined;
   const allowedIssuers = new Set(options.validIssuers);
   const signingKeyProvider = options.signingKeyProvider || getSigningKey;
 
@@ -117,6 +121,11 @@ export const createAuthMiddleware = (options: AuthenticatorOptions): RequestHand
 
     try {
       const token = match[1];
+      if (verifier) {
+        const user = await verifier.verify(token);
+        req.authUser = enrichAuthUser(user);
+        return next();
+      }
       const decoded = jwt.decode(token, { complete: true });
       if (!decoded || typeof decoded.payload === 'string' || typeof decoded.payload.iss !== 'string') {
         throw new Error('Invalid token');

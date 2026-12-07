@@ -89,7 +89,8 @@
   "overrides": {
     "uuid": "11.1.1",
     "minimatch": "file:tools/minimatch-compat",
-    "glob@>=9": "14.0.3"
+    "glob@>=9": "14.0.7",
+    "cross-spawn@^7": "7.1.2"
   },
   "allowScripts": {
     "@swc/core@1.15.47": true

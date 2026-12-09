@@ -15,5 +15,13 @@
   "branch": "develop",
   "images": {
     "tc-gamification": "tc-gamification"
+  },
+  "imageUsers": {
+    "tc-gamification": "node"
+  },
+  "devJwtParameters": {
+    "tc-gamification": [
+      "/config/tc-gamification/appvar/JWT_ISSUER_POLICIES"
+    ]
   }
 }

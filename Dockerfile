@@ -29,11 +29,12 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY tools ./tools
 RUN npm ci --install-links=true --omit=dev --ignore-scripts \
+    && rm -f node_modules/tc-core-library-js/pnpm-lock.yaml \
     && npm cache clean --force
 
 FROM alpine:3.24 AS runtime-stage
 RUN apk upgrade --no-cache \
-    && apk add --no-cache ca-certificates 'nodejs-current~26.13.1' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'zlib>=1.4-r0' \
+    && apk add --no-cache 'sqlite-libs>=3.54.1-r0' ca-certificates 'nodejs-current~26.13.1' 'libcrypto3>=3.5.9-r1' 'libssl3>=3.5.9-r1' 'zlib>=1.4-r0' \
     && addgroup -S -g 1000 node \
     && adduser -S -D -u 1000 -G node node
 WORKDIR /app
